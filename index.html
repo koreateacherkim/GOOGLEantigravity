@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ko" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Antigravity 마스터 클래스 대시보드</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua (귀엽고 친절한 제목용) & Pretendard / Gowun Dodum (가독성 좋은 본문용) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'cute': ['"Jua"', 'sans-serif'],
+                        'body': ['"Gowun Dodum"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            200: '#bae0fd',
+                            300: '#7cc8fb',
+                            400: '#36aaf5',
+                            500: '#0c8ee7',
+                            600: '#0070c5',
+                            700: '#0159a0',
+                            800: '#064c84',
+                            900: '#0b406e',
+                        },
+                        pastel: {
+                            pink: '#ffd6e0',
+                            yellow: '#fff3b0',
+                            green: '#d8f3dc',
+                            purple: '#e0c3fc',
+                            blue: '#caf0f8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Gowun Dodum', sans-serif;
+            overflow: hidden; /* 전체 스크롤 방지 및 카테고리별 풀스크린 뷰 구현 */
+        }
+        h1, h2, h3, .font-cute {
+            font-family: 'Jua', sans-serif;
+        }
+        /* 커스텀 스크롤바 (내부 컨텐츠 영역 전용) */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+        /* 부드러운 전환 효과 */
+        .tab-content {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* QR 코드 컨테이너 스타일 */
+        .qr-box img {
+            margin: 0 auto;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 h-screen flex flex-col select-none">
+
+    <!-- 상단 헤더 영역 -->
+    <header class="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20 shadow-sm">
+        <!-- 좌측: 연수단체 뱃지 및 연수명 타이틀 -->
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-500 to-purple-500 flex items-center justify-center text-white shadow-md shrink-0">
+                <i data-lucide="rocket" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span id="org-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-300">
+                        가치있는 미래교육 연구소
+                    </span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">
+                        개발자: 가치있는 미래교육 연구소 대표 김병찬
+                    </span>
+                </div>
+                <h1 id="course-title" class="text-lg md:text-2xl font-cute text-slate-800 dark:text-white tracking-wide mt-0.5">
+                    Google Antigravity 완전 정복 입문 과정
+                </h1>
+            </div>
+        </div>
+
+        <!-- 우측: 개발자 표기(모바일), 테마 토글, 관리자 버튼 -->
+        <div class="flex items-center gap-2 md:gap-3">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 sm:hidden block mr-1">
+                개발자: 가치있는 미래교육 연구소 대표 김병찬
+            </span>
+
+            <!-- 데이터 새로고침 버튼 -->
+            <button onclick="fetchAllData(true)" title="최신 강의 자료 불러오기" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 transition-all active:scale-95">
+                <i data-lucide="refresh-cw" id="refresh-icon" class="w-5 h-5"></i>
+            </button>
+
+            <!-- 다크/라이트 모드 전환 버튼 -->
+            <button onclick="toggleTheme()" title="화면 테마 변경" class="p-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-amber-600 dark:text-amber-300 transition-all active:scale-95 flex items-center gap-1.5">
+                <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                <span class="text-xs font-bold hidden md:inline" id="theme-label">다크모드</span>
+            </button>
+
+            <!-- 관리자 모드 진입 버튼 -->
+            <button onclick="openAdminModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-brand-600 dark:hover:bg-brand-500 text-white text-xs md:text-sm font-bold shadow-sm transition-all active:scale-95 flex items-center gap-1.5">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+                <span>관리자</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 레이아웃 (좌측 네비게이션 + 우측 풀스크린 컨텐츠 뷰) -->
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+        
+        <!-- 카테고리 네비게이션 바 (모바일: 상단 가로 탭 / 데스크탑: 좌측 사이드바) -->
+        <nav class="bg-white dark:bg-slate-800 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700 p-2 md:p-4 flex md:flex-col gap-1.5 md:gap-2 overflow-x-auto md:overflow-y-auto shrink-0 md:w-64 z-10">
+            <div class="hidden md:block px-3 py-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                강의 커리큘럼 목차
+            </div>
+
+            <button onclick="switchTab('tab-intro')" id="nav-tab-intro" class="nav-btn active flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left transition-all whitespace-nowrap md:whitespace-normal font-bold text-sm">
+                <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-900/50 dark:text-blue-300 flex items-center justify-center shrink-0">1</span>
+                <div>
+                    <div class="font-cute text-base">핵심 개념과 원리</div>
+                    <div class="text-[11px] opacity-75 hidden md:block">에이전트 IDE란 무엇인가요?</div>
+                </div>
+            </button>
+
+            <button onclick="switchTab('tab-ui')" id="nav-tab-ui" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left transition-all whitespace-nowrap md:whitespace-normal font-bold text-sm">
+                <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-600 dark:bg-purple-900/50 dark:text-purple-300 flex items-center justify-center shrink-0">2</span>
+                <div>
+                    <div class="font-cute text-base">화면 구성 & 버튼 가이드</div>
+                    <div class="text-[11px] opacity-75 hidden md:block">실제 화면 버튼 완벽 해부</div>
+                </div>
+            </button>
+
+            <button onclick="switchTab('tab-lab1')" id="nav-tab-lab1" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left transition-all whitespace-nowrap md:whitespace-normal font-bold text-sm">
+                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300 flex items-center justify-center shrink-0">3</span>
+                <div>
+                    <div class="font-cute text-base">[실습 1] 첫 웹앱 만들기</div>
+                    <div class="text-[11px] opacity-75 hidden md:block">뽀모도로 타이머 & 할 일 앱</div>
+                </div>
+            </button>
+
+            <button onclick="switchTab('tab-lab2')" id="nav-tab-lab2" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left transition-all whitespace-nowrap md:whitespace-normal font-bold text-sm">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300 flex items-center justify-center shrink-0">4</span>
+                <div>
+                    <div class="font-cute text-base">[실습 2] 매니저 & 고도화</div>
+                    <div class="text-[11px] opacity-75 hidden md:block">다크모드 & 스크린샷 피드백</div>
+                </div>
+            </button>
+
+            <div class="hidden md:block my-2 border-t border-slate-100 dark:border-slate-700"></div>
+            <div class="hidden md:block px-3 py-1 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                실시간 강의 자료실
+            </div>
+
+            <button onclick="switchTab('tab-practice-data')" id="nav-tab-practice-data" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left transition-all whitespace-nowrap md:whitespace-normal font-bold text-sm">
+                <span class="w-8 h-8 rounded-xl bg-pink-100 text-pink-600 dark:bg-pink-900/50 dark:text-pink-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="folder-heart" class="w-4 h-4"></i>
+                </span>
+                <div>
+                    <div class="font-cute text-base">실습 데이터 모음</div>
+                    <div class="text-[11px] opacity-75 hidden md:block">원클릭 복사 & QR 제공</div>
+                </div>
+            </button>
+
+            <button onclick="switchTab('tab-ref-sites')" id="nav-tab-ref-sites" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left transition-all whitespace-nowrap md:whitespace-normal font-bold text-sm">
+                <span class="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-600 dark:bg-cyan-900/50 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="globe" class="w-4 h-4"></i>
+                </span>
+                <div>
+                    <div class="font-cute text-base">참고 사이트 모음</div>
+                    <div class="text-[11px] opacity-75 hidden md:block">추천 링크 & QR 코드</div>
+                </div>
+            </button>
+
+            <button onclick="switchTab('tab-tips')" id="nav-tab-tips" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left transition-all whitespace-nowrap md:whitespace-normal font-bold text-sm">
+                <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="help-circle" class="w-4 h-4"></i>
+                </span>
+                <div>
+                    <div class="font-cute text-base">꿀팁 & 문제 해결</div>
+                    <div class="text-[11px] opacity-75 hidden md:block">초보자 FAQ & 규칙 설정</div>
+                </div>
+            </button>
+        </nav>
+
+        <!-- 우측 메인 컨텐츠 스테이지 (선택된 카테고리만 화면에 꽉 차게 표시) -->
+        <main class="flex-1 overflow-y-auto custom-scroll p-4 md:p-8 bg-slate-50/50 dark:bg-slate-900/50 relative">
+            
+            <!-- ========================================== -->
+            <!-- 1. 핵심 개념과 원리 탭 -->
+            <!-- ========================================== -->
+            <section id="tab-intro" class="tab-content max-w-5xl mx-auto h-full flex flex-col justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-bold mb-3">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> CHAPTER 01. 개념 이해하기
+                    </div>
+                    <h2 class="text-2xl md:text-4xl font-cute text-slate-800 dark:text-white mb-2">
+                        Google Antigravity는 무엇이 다를까요? 🚀
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-300 text-base md:text-lg">
+                        코드를 한 줄씩 대신 쳐주던 기존 AI를 넘어, <strong>기획부터 코딩, 서버 실행, 브라우저 테스트까지 스스로 수행하는 자율형 AI 파트너</strong>입니다.
+                    </p>
+                </div>
+
+                <!-- 비교 카드 그리드 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                                <i data-lucide="message-square" class="w-6 h-6"></i>
+                            </span>
+                            <h3 class="text-xl font-cute">기존 AI 코딩 보조 도구</h3>
+                        </div>
+                        <ul class="space-y-3 text-slate-600 dark:text-slate-300 text-sm md:text-base">
+                            <li class="flex items-start gap-2"><span class="text-slate-400">•</span> 사용자가 코드를 칠 때 다음 줄을 추천해 주는 보조 역할</li>
+                            <li class="flex items-start gap-2"><span class="text-slate-400">•</span> 텍스트 에디터 창 안에서만 제한적으로 작동</li>
+                            <li class="flex items-start gap-2"><span class="text-slate-400">•</span> 실행과 화면 확인은 개발자가 직접 브라우저를 열어 테스트</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-brand-50 to-purple-50 dark:from-slate-800 dark:to-indigo-950/60 rounded-3xl p-6 border-2 border-brand-300 dark:border-brand-700 shadow-md">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="p-3 rounded-2xl bg-brand-500 text-white shadow">
+                                <i data-lucide="bot" class="w-6 h-6"></i>
+                            </span>
+                            <h3 class="text-xl font-cute text-brand-700 dark:text-brand-300">Google Antigravity (에이전트 방식)</h3>
+                        </div>
+                        <ul class="space-y-3 text-slate-700 dark:text-slate-200 text-sm md:text-base font-medium">
+                            <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 text-brand-500 shrink-0 mt-0.5"></i> 목표를 주면 스스로 계획서(Plan)를 세우고 파일 생성</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 text-brand-500 shrink-0 mt-0.5"></i> <strong>에디터 + 터미널 + 브라우저</strong> 3가지를 동시에 직접 제어</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 text-brand-500 shrink-0 mt-0.5"></i> 직접 웹페이지를 열고 버튼을 클릭해 정상 작동을 검증</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 3대 핵심 제어 영역 -->
+                <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                    <h3 class="text-xl font-cute mb-4 flex items-center gap-2">
+                        <i data-lucide="layers" class="w-5 h-5 text-purple-500"></i> 에이전트가 다루는 3가지 작업 공간 (3 Surfaces)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-slate-700/50 border border-blue-100 dark:border-slate-600">
+                            <div class="font-cute text-lg text-blue-700 dark:text-blue-300 mb-1">1. Editor (코드 편집기)</div>
+                            <p class="text-sm text-slate-600 dark:text-slate-300">HTML, CSS, JS, Python 등 실제 프로그램 파일을 만들고 수정하는 공간입니다.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-slate-700/50 border border-emerald-100 dark:border-slate-600">
+                            <div class="font-cute text-lg text-emerald-700 dark:text-emerald-300 mb-1">2. Terminal (터미널)</div>
+                            <p class="text-sm text-slate-600 dark:text-slate-300">필요한 도구를 설치하고 내 컴퓨터에서 웹 서버를 실행하는 명령창입니다.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-slate-700/50 border border-amber-100 dark:border-slate-600">
+                            <div class="font-cute text-lg text-amber-700 dark:text-amber-300 mb-1">3. Browser (통합 브라우저)</div>
+                            <p class="text-sm text-slate-600 dark:text-slate-300">에이전트가 직접 화면을 띄워 클릭해 보고 오류를 찾아내는 전용 크롬 창입니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 하단 다음 단계 유도 버튼 -->
+                <div class="flex justify-end pb-2">
+                    <button onclick="switchTab('tab-ui')" class="px-6 py-3 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-cute text-lg shadow-md transition-all flex items-center gap-2">
+                        다음: 실제 화면 버튼 익히기 <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 2. 화면 구성 & 버튼 가이드 탭 -->
+            <!-- ========================================== -->
+            <section id="tab-ui" class="tab-content hidden max-w-5xl mx-auto flex flex-col gap-6 pb-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs font-bold mb-3">
+                        <i data-lucide="layout" class="w-3.5 h-3.5"></i> CHAPTER 02. 인터페이스 완벽 가이드
+                    </div>
+                    <h2 class="text-2xl md:text-4xl font-cute text-slate-800 dark:text-white mb-2">
+                        어디를 눌러야 할까요? 핵심 버튼 5대장! 🖱️
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-300 text-base">
+                        복잡해 보이는 개발 화면에서 초보자가 꼭 알아야 할 핵심 버튼과 역할만 쏙쏙 뽑았습니다.
+                    </p>
+                </div>
+
+                <!-- 인터랙티브 가상 UI 맵 -->
+                <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 md:p-6 border border-slate-200 dark:border-slate-700 shadow-md">
+                    <div class="text-xs font-bold text-slate-400 mb-3 flex items-center justify-between">
+                        <span>▼ 아래 버튼을 클릭하면 상세 설명이 나타납니다</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700">미리보기 레이아웃</span>
+                    </div>
+
+                    <!-- 모의 Antigravity 화면 프레임 -->
+                    <div class="rounded-2xl border-2 border-slate-300 dark:border-slate-600 overflow-hidden bg-slate-100 dark:bg-slate-900">
+                        <!-- 모의 상단 바 -->
+                        <div class="bg-slate-200 dark:bg-slate-800 px-4 py-2 flex items-center justify-between border-b border-slate-300 dark:border-slate-700">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                                <span class="ml-2 text-xs font-bold text-slate-500">Google Antigravity</span>
+                            </div>
+                            <button onclick="showUiTip('view-toggle')" class="px-3 py-1 rounded-lg bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold shadow animate-pulse">
+                                ① Open Editor / Agent Manager
+                            </button>
+                        </div>
+
+                        <!-- 모의 3단 본문 -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 min-h-[260px]">
+                            <!-- 좌측 사이드바 -->
+                            <div class="md:col-span-3 bg-slate-50 dark:bg-slate-800/70 p-3 border-b md:border-b-0 md:border-r border-slate-300 dark:border-slate-700 flex flex-col justify-between gap-2">
+                                <div class="space-y-2">
+                                    <button onclick="showUiTip('workspace')" class="w-full p-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold text-left flex items-center gap-2 shadow">
+                                        <i data-lucide="folder-plus" class="w-4 h-4"></i> ② Open Workspace
+                                    </button>
+                                    <div class="p-2 rounded-lg bg-slate-200/70 dark:bg-slate-700 text-xs text-slate-600 dark:text-slate-300">
+                                        📄 index.html<br>🎨 style.css<br>⚡ script.js
+                                    </div>
+                                </div>
+                                <div class="text-[11px] text-slate-400">좌측: 프로젝트 폴더 탐색기</div>
+                            </div>
+
+                            <!-- 중앙 에이전트 패널 -->
+                            <div class="md:col-span-5 p-3 border-b md:border-b-0 md:border-r border-slate-300 dark:border-slate-700 flex flex-col justify-between gap-3 bg-white dark:bg-slate-900">
+                                <div class="space-y-2">
+                                    <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+                                        <div class="font-bold text-slate-700 dark:text-slate-200 mb-1">📋 Implementation Plan (구현 계획서)</div>
+                                        <button onclick="showUiTip('proceed')" class="w-full py-1.5 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow">
+                                            ③ Proceed / Accept (승인 버튼)
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 하단 입력창 모형 -->
+                                <div class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800">
+                                    <div class="text-xs text-slate-400 mb-2">Ask anything... (여기에 지시문 입력)</div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button onclick="showUiTip('mode')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow">
+                                            ④ Planning / Fast
+                                        </button>
+                                        <button onclick="showUiTip('model')" class="px-2.5 py-1 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold shadow">
+                                            ⑤ Gemini 3 Pro
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 우측 코드 및 아티팩트 뷰 -->
+                            <div class="md:col-span-4 p-3 bg-slate-50 dark:bg-slate-800/40 flex flex-col justify-between">
+                                <div class="text-xs font-mono text-slate-500 dark:text-slate-400 space-y-1">
+                                    <div class="font-sans font-bold text-slate-700 dark:text-slate-200 mb-1">우측: 코드 & 계획서 상세창</div>
+                                    <div>&lt;div class="timer-card"&gt;</div>
+                                    <div class="pl-3">&lt;h1&gt;25:00&lt;/h1&gt;</div>
+                                    <div>&lt;/div&gt;</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 text-[11px] text-blue-700 dark:text-blue-300">
+                                    💡 계획서 문장을 드래그하면 코멘트(수정 요청)를 남길 수 있어요!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 선택된 버튼 상세 설명 박스 -->
+                    <div id="ui-tip-box" class="mt-4 p-4 rounded-2xl bg-brand-50 dark:bg-slate-700/80 border border-brand-200 dark:border-slate-600 flex items-start gap-3">
+                        <div class="p-2 rounded-xl bg-brand-500 text-white shrink-0 mt-0.5">
+                            <i data-lucide="info" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 id="ui-tip-title" class="font-cute text-lg text-brand-800 dark:text-brand-200">
+                                위 그림의 번호가 적힌 색깔 버튼을 클릭해 보세요!
+                            </h4>
+                            <p id="ui-tip-desc" class="text-sm text-slate-700 dark:text-slate-200 mt-1">
+                                각 버튼이 실제 실습에서 언제, 어떻게 사용되는지 친절하게 알려드립니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 초보자 필수 버튼 요약표 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <span class="text-xs font-bold text-amber-600 dark:text-amber-400">모드 선택</span>
+                        <div class="font-cute text-lg mt-0.5">Planning 모드</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">새 앱을 처음 만들 때 선택! 설계도를 먼저 보여줍니다.</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">모드 선택</span>
+                        <div class="font-cute text-lg mt-0.5">Fast 모드</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">색상 변경, 버튼 크기 수정 등 간단한 작업에 사용합니다.</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <span class="text-xs font-bold text-blue-600 dark:text-blue-400">진행 승인</span>
+                        <div class="font-cute text-lg mt-0.5">Proceed / Accept</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">에이전트가 멈춰서 허락을 기다릴 때 누르는 버튼입니다.</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <span class="text-xs font-bold text-purple-600 dark:text-purple-400">화면 전환</span>
+                        <div class="font-cute text-lg mt-0.5">Agent Manager</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">여러 작업을 동시에 지휘하는 관제 센터 화면입니다.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 3. [실습 1] 첫 웹앱 만들기 탭 -->
+            <!-- ========================================== -->
+            <section id="tab-lab1" class="tab-content hidden max-w-5xl mx-auto flex flex-col gap-5 pb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-2">
+                            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> CHAPTER 03. 따라하기 실습 1
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-cute text-slate-800 dark:text-white">
+                            코딩 0줄로 '뽀모도로 타이머 & 할 일 웹앱' 만들기 🍅
+                        </h2>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                        예상 소요시간: 15분
+                    </span>
+                </div>
+
+                <!-- 단계별 카드 -->
+                <div class="space-y-4">
+                    <!-- Step 1 -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex gap-4">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white font-cute text-xl flex items-center justify-center shrink-0">1</div>
+                        <div class="flex-1">
+                            <h3 class="font-cute text-lg text-slate-800 dark:text-white">작업용 빈 폴더 만들고 열기</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                                바탕화면에 <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-bold">my-first-antigravity</code> 폴더를 만든 뒤, Antigravity에서 <strong>[File → Open Folder]</strong> (또는 <strong>Open Workspace</strong>)를 눌러 열어주세요.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 (원클릭 복사 프롬프트 포함) -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border-2 border-emerald-300 dark:border-emerald-700 shadow-sm flex gap-4">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white font-cute text-xl flex items-center justify-center shrink-0">2</div>
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="font-cute text-lg text-slate-800 dark:text-white">Planning 모드 선택 후 프롬프트 입력하기</h3>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+                                    하단 모드: Planning 확인!
+                                </span>
+                            </div>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 mb-3">
+                                아래 프롬프트의 <strong>[복사하기]</strong> 버튼을 누른 뒤, 우측 에이전트 채팅창에 붙여넣고 <kbd class="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-slate-700 rounded">Enter</kbd>를 누르세요.
+                            </p>
+
+                            <!-- 예시 프롬프트 박스 -->
+                            <div class="relative rounded-2xl bg-slate-900 text-slate-100 p-4 text-sm font-mono leading-relaxed">
+                                <button onclick="copyPromptText('prompt-lab1', this)" class="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-sans text-xs font-bold flex items-center gap-1.5 shadow transition-all active:scale-95">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>프롬프트 복사</span>
+                                </button>
+                                <pre id="prompt-lab1" class="whitespace-pre-wrap font-body text-sm pr-24 text-emerald-100">초보자도 바로 브라우저에서 열어볼 수 있도록 순수 HTML, CSS, JavaScript만 사용해서
+'뽀모도로 집중 타이머와 할 일(To-Do) 목록'이 결합된 웹 애플리케이션을 만들어줘.
+- 상단에는 25분 집중 타이머(시작, 일시정지, 초기화 버튼)가 있어야 해.
+- 하단에는 할 일을 추가하고 완료 체크, 삭제할 수 있는 목록이 있어야 해.
+- 전체 디자인은 깔끔한 파스텔 톤의 카드형 레이아웃으로 만들어줘.</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex gap-4">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white font-cute text-xl flex items-center justify-center shrink-0">3</div>
+                        <div class="flex-1">
+                            <h3 class="font-cute text-lg text-slate-800 dark:text-white">구현 계획서(Implementation Plan)에 코멘트 달기</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 mb-2">
+                                에이전트가 설계 문서를 보여주면, 타이머 설명 부분을 마우스로 드래그해 말풍선(<strong>Add Comment</strong>)을 누르고 아래 수정 요청을 넣어보세요!
+                            </p>
+                            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-sm">
+                                <span id="comment-lab1" class="font-medium text-slate-700 dark:text-slate-200">"25분 타이머 외에 5분 짧은 휴식 버튼도 추가해 줘."</span>
+                                <button onclick="copyPromptText('comment-lab1', this)" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-600 text-xs font-bold shadow-sm hover:bg-slate-50 shrink-0 flex items-center gap-1">
+                                    <i data-lucide="copy" class="w-3 h-3"></i> 복사
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex gap-4">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white font-cute text-xl flex items-center justify-center shrink-0">4</div>
+                        <div class="flex-1">
+                            <h3 class="font-cute text-lg text-slate-800 dark:text-white">Proceed / Accept 승인 및 브라우저 자동 테스트 구경하기</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                                채팅창의 <strong>Proceed</strong>와 <strong>Accept</strong> 버튼을 눌러주면 에이전트가 코드를 작성하고, 스스로 크롬 브라우저를 띄워 타이머 시작 버튼과 할 일 입력을 자동 테스트한 뒤 결과 보고서(Walkthrough)를 보여줍니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 4. [실습 2] 매니저 & 고도화 탭 -->
+            <!-- ========================================== -->
+            <section id="tab-lab2" class="tab-content hidden max-w-5xl mx-auto flex flex-col gap-5 pb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-xs font-bold mb-2">
+                            <i data-lucide="zap" class="w-3.5 h-3.5"></i> CHAPTER 04. 따라하기 실습 2
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-cute text-slate-800 dark:text-white">
+                            Agent Manager로 기능 업그레이드 & 스크린샷 수정하기 ✨
+                        </h2>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-xs font-bold text-amber-700 dark:text-amber-300">
+                        예상 소요시간: 15분
+                    </span>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Step 1 -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex gap-4">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white font-cute text-xl flex items-center justify-center shrink-0">1</div>
+                        <div class="flex-1">
+                            <h3 class="font-cute text-lg text-slate-800 dark:text-white">Agent Manager(관제 센터)로 화면 전환하기</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                                화면 우측 상단의 <strong>Open Agent Manager</strong> 버튼을 누르거나 단축키(<kbd class="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-slate-700 rounded">Ctrl + E</kbd> / 맥은 <kbd class="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-slate-700 rounded">Cmd + E</kbd>)를 눌러 관제 센터 뷰로 이동합니다.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border-2 border-amber-300 dark:border-amber-700 shadow-sm flex gap-4">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white font-cute text-xl flex items-center justify-center shrink-0">2</div>
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="font-cute text-lg text-slate-800 dark:text-white">Fast 모드로 다크모드 & 자동 저장 기능 추가하기</h3>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+                                    하단 모드: Fast 선택!
+                                </span>
+                            </div>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 mb-3">
+                                <strong>New Task</strong>를 누르고 모드를 <strong>Fast</strong>로 바꾼 뒤 아래 프롬프트를 복사해 지시해 보세요.
+                            </p>
+
+                            <div class="relative rounded-2xl bg-slate-900 text-slate-100 p-4 text-sm font-mono leading-relaxed">
+                                <button onclick="copyPromptText('prompt-lab2', this)" class="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-sans text-xs font-bold flex items-center gap-1.5 shadow transition-all active:scale-95">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>프롬프트 복사</span>
+                                </button>
+                                <pre id="prompt-lab2" class="whitespace-pre-wrap font-body text-sm pr-24 text-amber-100">현재 만든 웹앱에 다음 두 가지 기능을 추가해줘.
+1. 우측 상단에 '다크 모드 / 라이트 모드' 전환 토글 버튼 추가
+2. 새로고침을 해도 추가한 할 일 목록이 사라지지 않도록 브라우저 localStorage에 자동 저장</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex gap-4">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white font-cute text-xl flex items-center justify-center shrink-0">3</div>
+                        <div class="flex-1">
+                            <h3 class="font-cute text-lg text-slate-800 dark:text-white">결과 스크린샷에 직접 사각형 그려서 디자인 수정하기</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 mb-2">
+                                완료 후 생성된 스크린샷에서 다크모드 버튼 주변을 마우스로 드래그해 영역을 지정한 뒤, 아래 피드백 문구를 입력해 보세요!
+                            </p>
+                            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-sm">
+                                <span id="comment-lab2" class="font-medium text-slate-700 dark:text-slate-200">"이 버튼의 크기를 조금 더 키우고 달/해 아이콘을 넣어줘"</span>
+                                <button onclick="copyPromptText('comment-lab2', this)" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-600 text-xs font-bold shadow-sm hover:bg-slate-50 shrink-0 flex items-center gap-1">
+                                    <i data-lucide="copy" class="w-3 h-3"></i> 복사
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 5. 실시간 실습 데이터 모음 탭 (시트: 실습데이터) -->
+            <!-- ========================================== -->
+            <section id="tab-practice-data" class="tab-content hidden max-w-5xl mx-auto flex flex-col gap-5 pb-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-100 dark:bg-pink-900/50 text-pink-700 dark:text-pink-300 text-xs font-bold mb-2">
+                            <i data-lucide="folder-heart" class="w-3.5 h-3.5"></i> LIVE PRACTICE DATA
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-cute text-slate-800 dark:text-white">
+                            실습 데이터 자료실 📦
+                        </h2>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                            강의 중 사용하는 예제 텍스트는 <strong>원클릭 복사</strong>로, 웹 링크는 <strong>바로가기 및 QR코드</strong>로 바로 이용하세요!
+                        </p>
+                    </div>
+                    <button onclick="fetchAllData(true)" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold shadow flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 데이터 동기화
+                    </button>
+                </div>
+
+                <!-- 동적 카드 컨테이너 -->
+                <div id="practice-data-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 로딩 스켈레톤 -->
+                    <div class="col-span-full py-12 text-center text-slate-400">
+                        <i data-lucide="loader-2" class="w-8 h-8 animate-spin mx-auto mb-2 text-pink-500"></i>
+                        <p>실습 데이터를 불러오는 중입니다...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 6. 실시간 참고 사이트 모음 탭 (시트: 참고사이트) -->
+            <!-- ========================================== -->
+            <section id="tab-ref-sites" class="tab-content hidden max-w-5xl mx-auto flex flex-col gap-5 pb-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 text-xs font-bold mb-2">
+                            <i data-lucide="globe" class="w-3.5 h-3.5"></i> RECOMMENDED LINKS
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-cute text-slate-800 dark:text-white">
+                            강사 추천 참고 사이트 🌐
+                        </h2>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                            스마트폰으로 접속할 때는 <strong>QR코드 확대</strong> 버튼을 눌러 화면을 크게 띄워 스캔해 보세요!
+                        </p>
+                    </div>
+                    <button onclick="fetchAllData(true)" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold shadow flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 목록 새로고침
+                    </button>
+                </div>
+
+                <!-- 동적 카드 컨테이너 -->
+                <div id="ref-sites-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="col-span-full py-12 text-center text-slate-400">
+                        <i data-lucide="loader-2" class="w-8 h-8 animate-spin mx-auto mb-2 text-cyan-500"></i>
+                        <p>참고 사이트 목록을 불러오는 중입니다...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 7. 꿀팁 & 문제 해결 탭 -->
+            <!-- ========================================== -->
+            <section id="tab-tips" class="tab-content hidden max-w-5xl mx-auto flex flex-col gap-5 pb-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold mb-2">
+                        <i data-lucide="life-buoy" class="w-3.5 h-3.5"></i> CHAPTER 05. 실전 노하우 & FAQ
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-cute text-slate-800 dark:text-white">
+                        초보자가 자주 겪는 상황 해결사 🛠️
+                    </h2>
+                </div>
+
+                <!-- 나만의 규칙 설정 박스 -->
+                <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="font-cute text-lg text-indigo-600 dark:text-indigo-300 flex items-center gap-2">
+                            <i data-lucide="book-open-check" class="w-5 h-5"></i> 나만의 AI 기본 규칙(.agent/rules/beginner.md)
+                        </h3>
+                        <button onclick="copyPromptText('rule-template', this)" class="px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> 규칙 내용 복사
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                        매번 "한국어로 설명해줘"라고 말하기 귀찮을 때 프로젝트 폴더에 저장해 두면 에이전트가 항상 지키는 약속입니다.
+                    </p>
+                    <pre id="rule-template" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900 text-xs md:text-sm font-body text-slate-700 dark:text-slate-300 whitespace-pre-wrap"># 기본 작업 규칙
+- 모든 설명과 아티팩트(계획서, 워크스루)는 친절한 한국어로 작성한다.
+- 생성하는 모든 소스 코드에는 초보자가 역할을 이해할 수 있도록 한국어 주석을 상세히 포함한다.
+- 외부 유료 API나 복잡한 설치 과정이 필요한 라이브러리는 사전 동의 없이 사용하지 않는다.</pre>
+                </div>
+
+                <!-- 트러블슈팅 카드 그리드 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200 dark:border-slate-700">
+                        <div class="font-cute text-base text-rose-600 dark:text-rose-400 mb-1">Q1. 에이전트가 중간에 멈춰서 아무것도 안 해요!</div>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">
+                            <strong>해결:</strong> 오류가 아니라 사용자의 허락을 기다리는 중입니다. 우측 채팅창 하단에 파란색 <strong>Accept</strong> 또는 <strong>Proceed</strong> 버튼이 떠 있는지 확인하고 눌러주세요.
+                        </p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200 dark:border-slate-700">
+                        <div class="font-cute text-base text-rose-600 dark:text-rose-400 mb-1">Q2. 수정한 디자인이 마음에 들지 않아요!</div>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">
+                            <strong>해결:</strong> 채팅창에서 이전 단계 우측의 <strong>Checkpoint 복원(Revert)</strong> 버튼을 누르면 타임머신처럼 수정 전 상태로 즉시 되돌아갑니다.
+                        </p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200 dark:border-slate-700">
+                        <div class="font-cute text-base text-rose-600 dark:text-rose-400 mb-1">Q3. 브라우저 자동 테스트 창이 안 열려요!</div>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">
+                            <strong>해결:</strong> Chrome에 Antigravity 확장 프로그램이 설치되어 있는지 확인한 뒤, 채팅창에 <em>"크롬 브라우저를 열어서 직접 테스트해 줘"</em>라고 입력해 보세요.
+                        </p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200 dark:border-slate-700">
+                        <div class="font-cute text-base text-rose-600 dark:text-rose-400 mb-1">Q4. 포트가 이미 사용 중(Port in use)이라고 나와요!</div>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">
+                            <strong>해결:</strong> 이전 실습 서버가 켜져 있어서 생기는 현상입니다. 채팅창에 <em>"기존 서버를 끄고 다른 포트로 다시 열어줘"</em>라고 지시하면 알아서 해결합니다.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 1: 관리자 인증 모달 -->
+    <!-- ========================================== -->
+    <div id="admin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 rounded-xl bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-300">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-cute text-xl">관리자 모드 인증</h3>
+                </div>
+                <button onclick="closeAdminModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">
+                강의 운영 데이터 관리 페이지로 이동하려면 관리자 비밀번호를 입력해 주세요.
+            </p>
+            <input type="password" id="admin-password-input" onkeypress="if(event.key==='Enter') verifyAdminPassword()" placeholder="비밀번호 입력" class="w-full px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 mb-2">
+            <p id="admin-error-msg" class="text-xs text-rose-500 font-bold mb-3 hidden">비밀번호가 일치하지 않습니다. 다시 확인해 주세요.</p>
+            <div class="flex gap-2 mt-4">
+                <button onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-sm font-bold">
+                    취소
+                </button>
+                <button onclick="verifyAdminPassword()" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow">
+                    인증 및 이동
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 2: QR 코드 확대 모달 -->
+    <!-- ========================================== -->
+    <div id="qr-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4" onclick="closeQrModal()">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 md:p-8 shadow-2xl border border-slate-200 dark:border-slate-700 text-center" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 text-xs font-bold">
+                    스마트폰 카메라로 스캔하세요
+                </span>
+                <button onclick="closeQrModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <h3 id="qr-modal-title" class="font-cute text-2xl text-slate-800 dark:text-white mb-4 break-keep">
+                사이트 제목
+            </h3>
+            <div class="bg-white p-5 rounded-3xl inline-block shadow-inner border-4 border-brand-100 mb-4">
+                <div id="qr-modal-canvas" class="qr-box"></div>
+            </div>
+            <p id="qr-modal-url" class="text-xs text-slate-400 break-all mb-5 px-2"></p>
+            <div class="flex gap-2">
+                <a id="qr-modal-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow flex items-center justify-center gap-2">
+                    <i data-lucide="external-link" class="w-4 h-4"></i> 새 창으로 바로가기
+                </a>
+                <button onclick="closeQrModal()" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 font-bold text-sm">
+                    닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 토스트 알림 (alert 대체용 메시지 박스) -->
+    <!-- ========================================== -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 dark:bg-white text-white dark:text-slate-900 px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2.5">
+            <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400 dark:text-emerald-600"></i>
+            <span id="toast-message">클립보드에 복사되었습니다!</span>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JavaScript 로직 (실시간 데이터 동기화 및 인터랙션) -->
+    <!-- ========================================== -->
+    <script>
+        // 데이터 소스 식별자 (내부 연동용)
+        const SOURCE_ID = '1-PLCZ-t3Bl8H8t6d9oMplI_NvwggRJjxkGMIHSKC-lI';
+        const ADMIN_TARGET_URL = `https://docs.google.com/spreadsheets/d/${SOURCE_ID}/edit?gid=0#gid=0`;
+
+        // 전역 상태 저장소
+        let appState = {
+            adminPassword: '', // 설정 시트 A2에서 실시간 로드
+            orgName: '가치있는 미래교육 연구소', // 설정 시트 B2
+            courseTitle: 'Google Antigravity 완전 정복 입문 과정', // 설정 시트 C2
+            practiceData: [], // 실습데이터 시트
+            refSites: [] // 참고사이트 시트
+        };
+
+        // 초기 로드 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initTheme();
+            updateNavStyles('tab-intro');
+            fetchAllData(false);
+        });
+
+        // ------------------------------------------
+        // 1. 테마(다크/라이트 모드) 관리
+        // ------------------------------------------
+        function initTheme() {
+            const savedTheme = localStorage.getItem('dashboard-theme');
+            const htmlEl = document.documentElement;
+            const labelEl = document.getElementById('theme-label');
+
+            if (savedTheme === 'dark') {
+                htmlEl.classList.add('dark');
+                if (labelEl) labelEl.textContent = '라이트모드';
+            } else {
+                htmlEl.classList.remove('dark');
+                if (labelEl) labelEl.textContent = '다크모드';
+            }
+        }
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const labelEl = document.getElementById('theme-label');
+            const isDark = htmlEl.classList.toggle('dark');
+
+            localStorage.setItem('dashboard-theme', isDark ? 'dark' : 'light');
+            if (labelEl) labelEl.textContent = isDark ? '라이트모드' : '다크모드';
+        }
+
+        // ------------------------------------------
+        // 2. 카테고리 탭 전환 (풀스크린 섹션 제어)
+        // ------------------------------------------
+        function switchTab(tabId) {
+            // 모든 섹션 숨기기
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // 선택된 섹션 표시
+            const targetSection = document.getElementById(tabId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+
+            updateNavStyles(tabId);
+        }
+
+        function updateNavStyles(activeTabId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-500', 'text-white', 'shadow-md', 'dark:bg-brand-600');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100', 'dark:text-slate-300', 'dark:hover:bg-slate-700/60');
+            });
+
+            const activeBtn = document.getElementById(`nav-${activeTabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100', 'dark:text-slate-300', 'dark:hover:bg-slate-700/60');
+                activeBtn.classList.add('bg-brand-500', 'text-white', 'shadow-md', 'dark:bg-brand-600');
+            }
+        }
+
+        // ------------------------------------------
+        // 3. 실시간 데이터 파싱 및 동기화 (gviz JSONP/Fetch 활용)
+        // ------------------------------------------
+        function fetchSheetJSONP(sheetName) {
+            return new Promise((resolve, reject) => {
+                const callbackName = 'gvizCallback_' + sheetName.replace(/[^a-zA-Z0-9]/g, '') + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                const script = document.createElement('script');
+                const encodedSheet = encodeURIComponent(sheetName);
+                const url = `https://docs.google.com/spreadsheets/d/${SOURCE_ID}/gviz/tq?tqx=out:json;responseHandler:${callbackName}&sheet=${encodedSheet}&_=${Date.now()}`;
+
+                const timeoutId = setTimeout(() => {
+                    cleanup();
+                    reject(new Error('Request timeout'));
+                }, 8000);
+
+                function cleanup() {
+                    clearTimeout(timeoutId);
+                    delete window[callbackName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[callbackName] = function(response) {
+                    cleanup();
+                    if (response && response.table) {
+                        resolve(response.table);
+                    } else {
+                        reject(new Error('Invalid table data'));
+                    }
+                };
+
+                script.onerror = function() {
+                    cleanup();
+                    reject(new Error('Network error'));
+                };
+
+                script.src = url;
+                document.body.appendChild(script);
+            });
+        }
+
+        async function fetchAllData(showToastNotification = false) {
+            const refreshIcon = document.getElementById('refresh-icon');
+            if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+            try {
+                // 3개 시트 병렬 조회
+                const [settingsTable, practiceTable, refTable] = await Promise.all([
+                    fetchSheetJSONP('설정'),
+                    fetchSheetJSONP('실습데이터'),
+                    fetchSheetJSONP('참고사이트')
+                ]);
+
+                // 1) '설정' 시트 파싱 (A2: 비밀번호, B2: 연수단체, C2: 연수명)
+                // gviz는 1행이 헤더로 자동 인식되거나 rows[0]에 2행 데이터가 들어옴
+                if (settingsTable && settingsTable.rows && settingsTable.rows.length > 0) {
+                    // 첫 번째 데이터 행 확인 (헤더가 cols로 빠진 경우 rows[0]이 2행, 아니면 rows[1]이 2행)
+                    const hasColLabels = settingsTable.cols && settingsTable.cols.some(c => c.label && c.label.trim() !== '');
+                    const targetRow = hasColLabels ? settingsTable.rows[0] : (settingsTable.rows[1] || settingsTable.rows[0]);
+
+                    if (targetRow && targetRow.c) {
+                        const pwVal = targetRow.c[0] && targetRow.c[0].v !== null ? String(targetRow.c[0].v).trim() : '';
+                        const orgVal = targetRow.c[1] && targetRow.c[1].v !== null ? String(targetRow.c[1].v).trim() : '';
+                        const titleVal = targetRow.c[2] && targetRow.c[2].v !== null ? String(targetRow.c[2].v).trim() : '';
+
+                        if (pwVal) appState.adminPassword = pwVal;
+                        if (orgVal) {
+                            appState.orgName = orgVal;
+                            document.getElementById('org-badge').textContent = orgVal;
+                        }
+                        if (titleVal) {
+                            appState.courseTitle = titleVal;
+                            document.getElementById('course-title').textContent = titleVal;
+                            document.title = `${titleVal} - 강의 대시보드`;
+                        }
+                    }
+                }
+
+                // 2) '실습데이터' 시트 파싱 (1행 헤더 제외, A열: 제목, B열: 데이터)
+                appState.practiceData = extractRowsExcludeHeader(practiceTable);
+                renderPracticeData();
+
+                // 3) '참고사이트' 시트 파싱 (1행 헤더 제외, A열: 제목, B열: 링크)
+                appState.refSites = extractRowsExcludeHeader(refTable);
+                renderRefSites();
+
+                if (showToastNotification) {
+                    showToast('최신 강의 자료가 실시간으로 반영되었습니다!');
+                }
+            } catch (error) {
+                console.error('데이터 동기화 중 오류:', error);
+                renderFallbackMessages();
+                if (showToastNotification) {
+                    showToast('데이터를 불러오는 중 일시적인 지연이 발생했습니다.');
+                }
+            } finally {
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                lucide.createIcons();
+            }
+        }
+
+        // 1행 헤더를 제외하고 A열, B열 데이터를 깔끔하게 추출하는 유틸리티
+        function extractRowsExcludeHeader(table) {
+            if (!table || !table.rows) return [];
+            const hasColLabels = table.cols && table.cols.some(c => c.label && c.label.trim() !== '');
+            // gviz가 1행을 컬럼 라벨(cols.label)로 이미 분리했으면 rows 전체가 2행부터의 데이터임.
+            // 만약 컬럼 라벨이 비어있다면 rows[0]이 1행이므로 slice(1)로 제외함.
+            const dataRows = hasColLabels ? table.rows : table.rows.slice(1);
+
+            const results = [];
+            dataRows.forEach(row => {
+                if (!row || !row.c) return;
+                const colA = row.c[0] && row.c[0].v !== null ? String(row.c[0].v).trim() : '';
+                const colB = row.c[1] && row.c[1].v !== null ? String(row.c[1].v).trim() : '';
+                if (colA || colB) {
+                    results.push({ title: colA || '제목 없음', content: colB });
+                }
+            });
+            return results;
+        }
+
+        // URL 여부 판별 함수
+        function isValidUrl(str) {
+            if (!str) return false;
+            return /^https?:\/\//i.test(str.trim());
+        }
+
+        // ------------------------------------------
+        // 4. '실습데이터' 렌더링 (텍스트 -> 원클릭 복사 / 링크 -> 바로가기 + QR코드 + 확대)
+        // ------------------------------------------
+        function renderPracticeData() {
+            const container = document.getElementById('practice-data-container');
+            if (!container) return;
+
+            if (appState.practiceData.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white dark:bg-slate-800 rounded-3xl p-8 text-center border border-slate-200 dark:border-slate-700">
+                        <p class="text-slate-500 dark:text-slate-400">현재 등록된 실습 데이터가 없습니다.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            appState.practiceData.forEach((item, idx) => {
+                const isLink = isValidUrl(item.content);
+                const card = document.createElement('div');
+                card.className = 'bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between gap-4 hover:border-pink-300 dark:hover:border-pink-700 transition-all';
+
+                if (isLink) {
+                    const qrId = `practice-qr-${idx}`;
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex-1 min-w-0">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-[11px] font-bold mb-1.5">
+                                    🔗 실습 웹 링크
+                                </span>
+                                <h3 class="font-cute text-lg text-slate-800 dark:text-white break-keep">${escapeHtml(item.title)}</h3>
+                                <p class="text-xs text-slate-400 truncate mt-1">${escapeHtml(item.content)}</p>
+                            </div>
+                            <div onclick="openQrModal('${escapeJs(item.title)}', '${escapeJs(item.content)}')" title="클릭하여 QR코드 크게 보기" class="p-2 bg-white rounded-2xl border border-slate-200 shadow-sm cursor-pointer hover:scale-105 transition-transform shrink-0">
+                                <div id="${qrId}" class="qr-box"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                            <a href="${escapeHtml(item.content)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> 바로가기
+                            </a>
+                            <button onclick="openQrModal('${escapeJs(item.title)}', '${escapeJs(item.content)}')" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all">
+                                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> QR 확대
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+
+                    // 소형 QR 코드 생성
+                    setTimeout(() => {
+                        const qrEl = document.getElementById(qrId);
+                        if (qrEl) {
+                            new QRCode(qrEl, {
+                                text: item.content,
+                                width: 68,
+                                height: 68,
+                                colorDark: "#0f172a",
+                                colorLight: "#ffffff",
+                                correctLevel: QRCode.CorrectLevel.M
+                            });
+                        }
+                    }, 0);
+                } else {
+                    // 텍스트 데이터인 경우 -> 원클릭 복사 카드
+                    const textId = `practice-text-${idx}`;
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-pink-100 dark:bg-pink-900/50 text-pink-700 dark:text-pink-300 text-[11px] font-bold">
+                                    📝 실습 텍스트 / 프롬프트
+                                </span>
+                                <button onclick="copyPromptText('${textId}', this)" class="px-3 py-1 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition-all active:scale-95">
+                                    <i data-lucide="copy" class="w-3 h-3"></i> <span>원클릭 복사</span>
+                                </button>
+                            </div>
+                            <h3 class="font-cute text-lg text-slate-800 dark:text-white mb-2">${escapeHtml(item.title)}</h3>
+                            <div id="${textId}" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words max-h-40 overflow-y-auto custom-scroll">${escapeHtml(item.content)}</div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+        }
+
+        // ------------------------------------------
+        // 5. '참고사이트' 렌더링 (바로가기 + QR코드 + 확대)
+        // ------------------------------------------
+        function renderRefSites() {
+            const container = document.getElementById('ref-sites-container');
+            if (!container) return;
+
+            if (appState.refSites.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white dark:bg-slate-800 rounded-3xl p-8 text-center border border-slate-200 dark:border-slate-700">
+                        <p class="text-slate-500 dark:text-slate-400">현재 등록된 참고 사이트가 없습니다.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            appState.refSites.forEach((site, idx) => {
+                const qrId = `ref-qr-${idx}`;
+                const validUrl = isValidUrl(site.content) ? site.content : `https://${site.content}`;
+
+                const card = document.createElement('div');
+                card.className = 'bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between gap-4 hover:border-cyan-300 dark:hover:border-cyan-700 transition-all';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 text-[11px] font-bold mb-1.5">
+                                🌐 추천 참고 사이트
+                            </span>
+                            <h3 class="font-cute text-lg text-slate-800 dark:text-white break-keep">${escapeHtml(site.title)}</h3>
+                            <p class="text-xs text-slate-400 truncate mt-1">${escapeHtml(validUrl)}</p>
+                        </div>
+                        <div onclick="openQrModal('${escapeJs(site.title)}', '${escapeJs(validUrl)}')" title="클릭하여 QR코드 크게 보기" class="p-2 bg-white rounded-2xl border border-slate-200 shadow-sm cursor-pointer hover:scale-105 transition-transform shrink-0">
+                            <div id="${qrId}" class="qr-box"></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                        <a href="${escapeHtml(validUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> 사이트 바로가기
+                        </a>
+                        <button onclick="openQrModal('${escapeJs(site.title)}', '${escapeJs(validUrl)}')" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> QR 확대
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+
+                setTimeout(() => {
+                    const qrEl = document.getElementById(qrId);
+                    if (qrEl) {
+                        new QRCode(qrEl, {
+                            text: validUrl,
+                            width: 68,
+                            height: 68,
+                            colorDark: "#0f172a",
+                            colorLight: "#ffffff",
+                            correctLevel: QRCode.CorrectLevel.M
+                        });
+                    }
+                }, 0);
+            });
+        }
+
+        function renderFallbackMessages() {
+            const pContainer = document.getElementById('practice-data-container');
+            const rContainer = document.getElementById('ref-sites-container');
+            const msg = `
+                <div class="col-span-full bg-white dark:bg-slate-800 rounded-3xl p-8 text-center border border-slate-200 dark:border-slate-700">
+                    <p class="text-slate-500 dark:text-slate-400 mb-3">데이터를 불러오지 못했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.</p>
+                    <button onclick="fetchAllData(true)" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs font-bold">다시 불러오기</button>
+                </div>`;
+            if (pContainer && appState.practiceData.length === 0) pContainer.innerHTML = msg;
+            if (rContainer && appState.refSites.length === 0) rContainer.innerHTML = msg;
+        }
+
+        // ------------------------------------------
+        // 6. QR 코드 확대 모달 제어
+        // ------------------------------------------
+        function openQrModal(title, url) {
+            const modal = document.getElementById('qr-modal');
+            const titleEl = document.getElementById('qr-modal-title');
+            const urlEl = document.getElementById('qr-modal-url');
+            const linkEl = document.getElementById('qr-modal-link');
+            const canvasEl = document.getElementById('qr-modal-canvas');
+
+            titleEl.textContent = title;
+            urlEl.textContent = url;
+            linkEl.href = url;
+            canvasEl.innerHTML = '';
+
+            new QRCode(canvasEl, {
+                text: url,
+                width: 240,
+                height: 240,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQrModal() {
+            const modal = document.getElementById('qr-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ------------------------------------------
+        // 7. 관리자 인증 모달 제어 (설정 시트 A2 비밀번호 실시간 대조)
+        // ------------------------------------------
+        async function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            const input = document.getElementById('admin-password-input');
+            const errorMsg = document.getElementById('admin-error-msg');
+
+            input.value = '';
+            errorMsg.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+
+            // 모달 열릴 때 최신 비밀번호 백그라운드 동기화
+            fetchAllData(false);
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPassword() {
+            const inputVal = document.getElementById('admin-password-input').value.trim();
+            const errorMsg = document.getElementById('admin-error-msg');
+
+            if (appState.adminPassword && inputVal === appState.adminPassword) {
+                closeAdminModal();
+                showToast('관리자 인증에 성공했습니다! 관리 페이지로 이동합니다.');
+                window.open(ADMIN_TARGET_URL, '_blank', 'noopener,noreferrer');
+            } else {
+                errorMsg.classList.remove('hidden');
+                const inputEl = document.getElementById('admin-password-input');
+                inputEl.classList.add('border-rose-500');
+                setTimeout(() => inputEl.classList.remove('border-rose-500'), 1000);
+            }
+        }
+
+        // ------------------------------------------
+        // 8. 원클릭 클립보드 복사 및 토스트 알림
+        // ------------------------------------------
+        function copyPromptText(elementId, btnEl) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+
+            const textToCopy = el.innerText || el.textContent;
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.left = '-9999px';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('클립보드에 복사되었습니다! 에이전트 창에 붙여넣기(Ctrl+V) 하세요.');
+                if (btnEl) {
+                    const originalHtml = btnEl.innerHTML;
+                    btnEl.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i> <span>복사 완료!</span>`;
+                    lucide.createIcons();
+                    setTimeout(() => {
+                        btnEl.innerHTML = originalHtml;
+                        lucide.createIcons();
+                    }, 1800);
+                }
+            } catch (err) {
+                showToast('복사에 실패했습니다. 텍스트를 직접 드래그해 복사해 주세요.');
+            } finally {
+                document.body.removeChild(tempTextarea);
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toastBox = document.getElementById('toast-box');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toastBox || !toastMsg) return;
+
+            toastMsg.textContent = message;
+            toastBox.classList.remove('translate-y-20', 'opacity-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBox.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+
+        // ------------------------------------------
+        // 9. 화면 가이드 인터랙티브 설명 전환
+        // ------------------------------------------
+        const uiTipsData = {
+            'view-toggle': {
+                title: '① Open Editor / Agent Manager (화면 전환 버튼)',
+                desc: '소스 코드를 직접 들여다볼 때는 Editor 뷰를, 여러 AI 에이전트에게 동시에 일을 시키고 진행 현황을 한눈에 볼 때는 Agent Manager(관제 센터) 뷰로 전환합니다.'
+            },
+            'workspace': {
+                title: '② Open Workspace (작업 폴더 열기)',
+                desc: '내 컴퓨터에 만든 프로젝트 폴더를 불러오는 가장 첫 번째 버튼입니다. 폴더를 열어야 에이전트가 그 안에 HTML, CSS 등 결과물 파일을 생성할 수 있습니다.'
+            },
+            'proceed': {
+                title: '③ Proceed / Accept (진행 및 실행 승인 버튼)',
+                desc: '에이전트가 계획서를 다 짰거나 터미널 명령어를 실행하기 전에 사용자의 허락을 구할 때 나타납니다. 초보자는 이 버튼을 눌러 다음 단계로 진행시킵니다.'
+            },
+            'mode': {
+                title: '④ Planning / Fast (작업 모드 선택기)',
+                desc: '새 앱을 처음 만들거나 구조가 복잡할 땐 Planning(계획 먼저 세우기), 글자 색상 변경이나 버튼 수정처럼 단순한 작업은 Fast(즉시 실행)를 선택하세요.'
+            },
+            'model': {
+                title: '⑤ Gemini 3 Pro / Flash (AI 두뇌 선택기)',
+                desc: '전체 앱 설계나 복잡한 기능 구현에는 추론력이 뛰어난 Pro 모델을, 빠르고 가벼운 수정에는 속도가 빠른 Flash 모델을 선택해 활용할 수 있습니다.'
+            }
+        };
+
+        function showUiTip(key) {
+            const data = uiTipsData[key];
+            if (!data) return;
+            document.getElementById('ui-tip-title').textContent = data.title;
+            document.getElementById('ui-tip-desc').textContent = data.desc;
+        }
+
+        // XSS 방지용 이스케이프 유틸리티
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeJs(str) {
+            if (!str) return '';
+            return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+        }
+    </script>
+</body>
+</html>
